@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portuguese for Lenja</title>
-<meta name="description" content="Practice Portuguese present and past tenses, Brazilian and European, with explanations and pronunciation.">
+<meta name="description" content="Practice Portuguese verbs, tenses and ser vs estar, Brazilian and European, with explanations, review and pronunciation.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%A7%F0%9F%87%B7%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,19 +14,27 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f1426;--surface:#171e36;--ink:#eef1fa;--muted:#a3adc7;--line:#2c3558;--accent:#8fa8ff;--accent-ink:#0f1426;--ok:#6fd1a2;--ok-bg:#12332a;--bad:#ff8f86;--bad-bg:#3a1b1a;--warn:#f0c36a;--warn-bg:#3a2d0f;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Work Sans",system-ui,sans-serif;line-height:1.5}
-main{max-width:48rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+main{max-width:48rem;margin:0 auto;padding:1.5rem 1rem 2rem}
 h1{font-family:"Literata",Georgia,serif;font-size:2rem;margin:.2rem 0 .25rem;letter-spacing:-.01em}
 .sub{color:var(--muted);margin:0 0 1rem}
 .row{display:flex;gap:.5rem 1rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
 .seg{display:inline-flex;border:1.5px solid var(--accent);border-radius:8px;overflow:hidden}
 .seg button{font:inherit;font-weight:600;padding:.45rem 1rem;border:0;background:transparent;color:var(--accent);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.stats{color:var(--muted);font-size:.88rem}
 .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
 .tab{font:inherit;font-weight:500;padding:.5rem .9rem;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 details{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:.7rem 1rem;margin-bottom:1.25rem}
+details.opts{border-left-color:var(--line)}
 summary{cursor:pointer;font-weight:600}
 details p{margin:.6rem 0}
+.optgrid{display:grid;gap:.5rem;margin-top:.6rem}
+.optgrid label{display:flex;gap:.5rem;align-items:center}
+.optgrid input[type=checkbox],.chk input{width:auto;accent-color:var(--accent)}
+select{font:inherit;padding:.2rem .4rem;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.chk{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.4rem 0}
+.chk label{display:inline-flex;gap:.35rem;align-items:center}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.5rem 0}
 th,td{padding:.3rem .5rem;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -39,8 +47,10 @@ li.q{background:var(--surface);border:1.5px solid var(--line);border-radius:10px
 li.q.ok{border-color:var(--ok);background:var(--ok-bg)}
 li.q.bad{border-color:var(--bad);background:var(--bad-bg)}
 li.q.near{border-color:var(--warn);background:var(--warn-bg)}
-input{font:inherit;font-family:"Work Sans",sans-serif;width:9.5rem;padding:.2rem .5rem;border:0;border-bottom:2px solid var(--accent);background:transparent;color:var(--ink);text-align:center;border-radius:0}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+li.empty{color:var(--muted);font-family:"Work Sans",sans-serif;font-size:1rem}
+input[type=text]{font:inherit;font-family:"Work Sans",sans-serif;width:9.5rem;padding:.2rem .5rem;border:0;border-bottom:2px solid var(--accent);background:transparent;color:var(--ink);text-align:center;border-radius:0}
+input.wide{width:13rem}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .verb{font-family:"Work Sans",sans-serif;font-size:.85rem;color:var(--muted)}
 .fb{display:block;font-family:"Work Sans",sans-serif;font-size:.9rem;line-height:1.45;font-weight:600}
 .ok .fb{color:var(--ok)}.bad .fb{color:var(--bad)}.near .fb{color:var(--warn)}
@@ -48,11 +58,16 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 .bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:1.25rem}
 .btn{font:inherit;font-weight:600;padding:.65rem 1.2rem;border-radius:8px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
 .btn.alt{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
 .score{margin-left:auto;font-weight:600}
 .best{color:var(--muted);font-size:.85rem;margin-top:.5rem}
 .spk{display:inline-flex;vertical-align:middle;margin-left:.4rem;padding:.3rem;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--accent);cursor:pointer}
 .spk:hover{border-color:var(--accent)}
 .form{font:inherit;color:inherit;background:none;border:0;border-bottom:1px dotted var(--accent);padding:0;cursor:pointer}
+.keys{position:sticky;bottom:0;display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;padding:.5rem;background:var(--bg);border-top:1px solid var(--line);z-index:2}
+.keys button{font:inherit;font-weight:600;min-width:2.3rem;padding:.3rem .5rem;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.keys button:hover{border-color:var(--accent)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -64,27 +79,48 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
       <button id="vbr" aria-pressed="true">Brasil</button>
       <button id="vpt" aria-pressed="false">Portugal</button>
     </div>
+    <span class="stats" id="stats"></span>
   </div>
   <div class="tabs" role="tablist" id="tabs"></div>
+  <details class="opts" id="opts">
+    <summary>Options</summary>
+    <div class="optgrid">
+      <label>Questions per set
+        <select id="o-n"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select>
+      </label>
+      <label><input type="checkbox" id="o-lenient"> Count answers with missing accents as correct</label>
+      <label><input type="checkbox" id="o-instant"> Check each answer when I press Enter</label>
+      <label><input type="checkbox" id="o-gloss"> Show the English meaning of each verb</label>
+      <label><input type="checkbox" id="o-keys"> Show the accent keys (á, ã, ç …)</label>
+      <label>Speech speed
+        <select id="o-rate"><option value="0.9">Normal</option><option value="0.65">Slow</option></select>
+      </label>
+    </div>
+  </details>
   <details id="learn" open></details>
   <ol id="list"></ol>
   <div class="bar">
     <button class="btn" id="check">Check answers</button>
     <button class="btn alt" id="show">Show answers</button>
+    <button class="btn alt" id="retry" hidden>Retry the wrong ones</button>
     <button class="btn alt" id="again">New set</button>
     <span class="score" id="score" aria-live="polite"></span>
   </div>
   <div class="best" id="best"></div>
   <div class="best" id="voicenote" aria-live="polite"></div>
 </main>
+<div class="keys" id="keys" aria-label="Accent keys"></div>
 <script>
 /* Item: b = Brazil sentence, p = Portugal sentence (optional), v = verb,
-   a = Brazil answer, pa = Portugal answer (optional), w = why, d = difference note (optional).
+   a = Brazil answer, pa = Portugal answer (optional), w = why, d = difference note (optional),
+   h = extra hint shown next to the verb (optional).
    Alternative accepted answers can be separated with "/". */
 const FORMS={
  presente:[["falar","falo","falas","fala","falamos","falam"],["comer","como","comes","come","comemos","comem"],["partir","parto","partes","parte","partimos","partem"]],
  perfeito:[["falar","falei","falaste","falou",["falamos","falámos"],"falaram"],["comer","comi","comeste","comeu","comemos","comeram"],["partir","parti","partiste","partiu","partimos","partiram"]],
- imperfeito:[["falar","falava","falavas","falava","falávamos","falavam"],["comer","comia","comias","comia","comíamos","comiam"],["partir","partia","partias","partia","partíamos","partiam"]]
+ imperfeito:[["falar","falava","falavas","falava","falávamos","falavam"],["comer","comia","comias","comia","comíamos","comiam"],["partir","partia","partias","partia","partíamos","partiam"]],
+ futuro:[["ir + infinitive","vou falar","vais falar","vai falar","vamos falar","vão falar"],["falar","falarei","falarás","falará","falaremos","falarão"],["comer","comerei","comerás","comerá","comeremos","comerão"],["fazer","farei","farás","fará","faremos","farão"]],
+ serestar:[["ser","sou","és","é","somos","são"],["estar","estou","estás","está","estamos","estão"]]
 };
 const SETS={
 presente:{name:"Presente",
@@ -108,7 +144,7 @@ perfeito:{name:"Pretérito perfeito",
  rule:"Use the perfeito for finished actions in the past: ontem eu falei, nós fomos. Signal words are ontem, semana passada, em 2019, de repente.",
  items:[
  {b:"Ontem eu ___ com o João.",v:"falar",a:"falei",w:"For -ar verbs eu ends in -ei: falei."},
- {b:"Você ___ tudo!",p:"Tu ___ tudo!",v:"comer",a:"comeu",pa:"comeste",w:"For -er verbs: você, ele and ela end in -eu, tu ends in -este.",d:"Portuguese learners often drop the tu forms in Brazil, because você with the ele/ela form is what you will hear."},
+ {b:"Você ___ tudo!",p:"Tu ___ tudo!",v:"comer",a:"comeu",pa:"comeste",w:"For -er verbs: você, ele and ela end in -eu, tu ends in -este.",d:"In most of Brazil you will rarely need the tu forms, because people say você with the ele/ela form."},
  {b:"Ela ___ a porta.",v:"abrir",a:"abriu",w:"For -ir verbs ele and ela end in -iu: abriu, partiu."},
  {b:"Nós ___ em São Paulo em 2019.",p:"Nós ___ em Lisboa em 2019.",v:"morar",a:"moramos",pa:"morámos",w:"For -ar verbs nós looks the same in the present and the perfeito. Context tells you which (em 2019 means past). Portugal adds an accent to tell them apart.",d:"Brazil writes moramos for both tenses. Portugal writes morámos for the past."},
  {b:"Eles ___ vinho.",v:"beber",a:"beberam",w:"Eles, elas and vocês always end in -ram in the perfeito: falaram, beberam, partiram."},
@@ -118,7 +154,9 @@ perfeito:{name:"Pretérito perfeito",
  {b:"Eu ___ um bolo.",v:"fazer",a:"fiz",w:"Fazer: fiz, fizeste, fez, fizemos, fizeram."},
  {b:"Você ___ lá ontem?",p:"Tu ___ lá ontem?",v:"estar",a:"esteve",pa:"estiveste",w:"Estar: estive, estiveste, esteve, estivemos, estiveram. Você takes the ele/ela form esteve."},
  {b:"Eles ___ a verdade.",v:"dizer",a:"disseram",w:"Dizer: disse, disseste, disse, dissemos, disseram."},
- {b:"Eu ___ o jogo.",v:"ver",a:"vi",w:"Ver: vi, viste, viu, vimos, viram."}
+ {b:"Eu ___ o jogo.",v:"ver",a:"vi",w:"Ver: vi, viste, viu, vimos, viram."},
+ {b:"Ontem eu ___ futebol.",v:"jogar",a:"joguei",w:"In the eu form -gar becomes -guei to keep the hard g sound: joguei, cheguei, paguei."},
+ {b:"Eu ___ a campainha duas vezes.",v:"tocar",a:"toquei",w:"In the eu form -car becomes -quei: toquei, fiquei, busquei."}
  ]},
 imperfeito:{name:"Pretérito imperfeito",
  rule:"Use the imperfeito for habits, descriptions and ongoing actions in the past: “I used to play”, “she was tired”, “we lived near the sea”. Only four verbs are irregular: ser, ter, vir and pôr.",
@@ -146,20 +184,122 @@ mix:{name:"Perfeito vs imperfeito",
  {b:"No sábado passado nós ___ fora.",v:"jantar",a:"jantamos",pa:"jantámos",w:"A specific finished event, so perfeito. Portugal writes jantámos with an accent.",d:"Brazil: jantamos. Portugal: jantámos."},
  {b:"Antigamente eles ___ futebol todo dia.",p:"Antigamente eles ___ futebol todos os dias.",v:"jogar",a:"jogavam",w:"Antigamente signals a past habit, so imperfeito."},
  {b:"De repente, ele ___ a porta.",v:"abrir",a:"abriu",w:"De repente introduces a sudden event, so perfeito."},
- {b:"Eu ___ um livro quando você chegou.",p:"Eu ___ um livro quando tu chegaste.",v:"ler",a:"lia",w:"Reading was in progress (imperfeito) when the completed event of arriving happened (chegou/chegaste)."}
- ]}
+ {b:"Eu ___ um livro quando você chegou.",p:"Eu ___ um livro quando tu chegaste.",v:"ler",a:"lia",w:"Reading was in progress (imperfeito) when the completed event of arriving happened (chegou/chegaste)."},
+ {b:"O céu ___ azul e o sol brilhava.",v:"estar",a:"estava",w:"Describing the scene (weather, how things looked) is background, so imperfeito."},
+ {b:"Ela ___ três vezes ontem.",v:"ligar",a:"ligou",w:"Even repeated actions take the perfeito when they are counted and finished: ligou três vezes."}
+ ]},
+futuro:{name:"Futuro",
+ rule:"There are two futures. In everyday speech use ir + infinitive: vou falar, vamos comer. The futuro simples (falarei, comerei) is more formal and common in writing: add -ei, -ás, -á, -emos, -ão to the whole infinitive. Only fazer (farei), dizer (direi) and trazer (trarei) change their stem.",
+ items:[
+ {b:"Amanhã eu ___ cedo.",v:"acordar",h:"ir + infinitive",a:"vou acordar",w:"Ir in the present plus the infinitive: vou acordar. This is how most people talk about plans.",d:"In both countries the futuro simples sounds formal in conversation. People say vou acordar, and in Portugal often just the present: amanhã acordo cedo."},
+ {b:"Nós ___ os avós no domingo.",v:"visitar",h:"ir + infinitive",a:"vamos visitar",w:"Nós vamos + infinitive: vamos visitar."},
+ {b:"Ela ___ viajar no verão.",v:"ir",h:"ir + infinitive",a:"vai",w:"Ela vai viajar: the ele/ela form of ir is vai, followed by the infinitive."},
+ {b:"Amanhã ___ sol.",v:"fazer",h:"ir + infinitive",a:"vai fazer",w:"Weather uses fazer in the ele/ela form: vai fazer sol, vai fazer frio."},
+ {b:"Eles ___ amanhã.",v:"chegar",h:"futuro simples",a:"chegarão",w:"Futuro simples: the infinitive + -ão for eles, elas and vocês: chegarão."},
+ {b:"Eu ___ o relatório até sexta.",v:"terminar",h:"futuro simples",a:"terminarei",w:"Eu adds -ei to the infinitive: terminarei."},
+ {b:"Você ___ o que fazer.",p:"Tu ___ o que fazer.",v:"saber",h:"futuro simples",a:"saberá",pa:"saberás",w:"Você takes the ele/ela ending -á, tu takes -ás. Saber is regular in this tense."},
+ {b:"Nós ___ tudo amanhã.",v:"fazer",h:"futuro simples",a:"faremos",w:"Fazer drops -ze-: farei, farás, fará, faremos, farão."},
+ {b:"Ela ___ a verdade.",v:"dizer",h:"futuro simples",a:"dirá",w:"Dizer drops -ze-: direi, dirás, dirá, diremos, dirão."},
+ {b:"Eu ___ o vinho para a festa.",v:"trazer",h:"futuro simples",a:"trarei",w:"Trazer drops -ze-: trarei, trarás, trará, traremos, trarão."},
+ {b:"Vocês ___ ao jantar?",v:"vir",h:"futuro simples",a:"virão",w:"Vir is regular in the futuro simples: virei, virás, virá, viremos, virão."},
+ {b:"Eu ___ a mesa para o jantar.",v:"pôr",h:"futuro simples",a:"porei",w:"Pôr loses its accent in the future: porei, porás, porá, poremos, porão. Pôr a mesa means to set the table."}
+ ]},
+serestar:{name:"Ser vs estar",
+ rule:"Both mean “to be”. Ser is for what something is: identity, nationality, profession, permanent traits, time and dates, and where events happen. Estar is for how or where something is right now: moods, temporary states, and where people and objects are.",
+ items:[
+ {b:"Ela ___ brasileira.",p:"Ela ___ portuguesa.",v:"ser / estar",h:"presente",a:"é",w:"Nationality is part of who she is, so ser."},
+ {b:"Ela ___ cansada hoje.",v:"ser / estar",h:"presente",a:"está",w:"Being tired is a temporary state, so estar."},
+ {b:"O café ___ quente.",v:"ser / estar",h:"presente",a:"está",w:"How something is right now (its temperature) uses estar."},
+ {b:"A reunião ___ às três.",v:"ser / estar",h:"presente",a:"é",w:"The time of an event uses ser: a reunião é às três."},
+ {b:"A festa ___ na casa da Ana.",v:"ser / estar",h:"presente",a:"é",w:"Where an event takes place uses ser, even though it is a location."},
+ {b:"Onde ___ o banheiro?",p:"Onde ___ a casa de banho?",v:"ser / estar",h:"presente",a:"é/fica",w:"The fixed location of a building or room uses ser (or ficar): onde é…? Never estar.",d:"Banheiro is the Brazilian word, casa de banho is used in Portugal."},
+ {b:"Nós ___ em casa.",v:"ser / estar",h:"presente",a:"estamos",w:"Where people are right now uses estar."},
+ {b:"Eles ___ médicos.",v:"ser / estar",h:"presente",a:"são",w:"Profession uses ser: eles são médicos."},
+ {b:"Hoje ___ segunda-feira.",v:"ser / estar",h:"presente",a:"é",w:"Days, dates and time use ser."},
+ {b:"Você ___ muito bonita hoje!",p:"Tu ___ muito bonita hoje!",v:"ser / estar",h:"presente",a:"está",pa:"estás",w:"Hoje signals how someone looks right now, so estar. Você é bonita would mean she is beautiful in general."},
+ {b:"Salvador ___ na Bahia.",p:"O Porto ___ no norte de Portugal.",v:"ser / estar",h:"presente",a:"é/fica",w:"Cities do not move, so their location uses ser or ficar, not estar."},
+ {b:"A sopa ___ fria.",v:"ser / estar",h:"presente",a:"está",w:"The soup has gone cold: a state at this moment, so estar."},
+ {b:"Meu irmão ___ alto.",p:"O meu irmão ___ alto.",v:"ser / estar",h:"presente",a:"é",w:"Height is a permanent trait, so ser.",d:"Portugal normally puts the article before possessives: o meu irmão. In Brazil meu irmão is common."},
+ {b:"Ontem eu ___ doente.",v:"ser / estar",h:"past",a:"estive/estava",w:"Being ill is temporary, so estar. Estive sees it as a finished episode, estava describes how you were."}
+ ]},
+drill:{name:"Verb drill",
+ rule:"Endless random practice: a verb, a person and a tense. Pick which tenses and verbs to drill. The signal word at the start of each sentence matches the tense."},
+review:{name:"Review",
+ rule:"Sentences you got wrong before are saved here. Answer one correctly and it leaves the list."}
 };
+
+/* Verb data for the drill. Forms are [eu, tu, ele/ela/você, nós, eles/elas/vocês]. */
+const GLOSS={falar:"to speak",comer:"to eat",partir:"to leave",abrir:"to open",morar:"to live",beber:"to drink",ser:"to be",estar:"to be",ter:"to have",ir:"to go",fazer:"to do, make",querer:"to want",poder:"can, may",estudar:"to study",brincar:"to play (children)",pôr:"to put",vir:"to come",dizer:"to say",ver:"to see",tocar:"to ring, play (music)",chover:"to rain",ler:"to read",jantar:"to have dinner",jogar:"to play (a game)",acordar:"to wake up",visitar:"to visit",chegar:"to arrive",terminar:"to finish",saber:"to know",trazer:"to bring",ligar:"to call (phone)",trabalhar:"to work",gostar:"to like",cantar:"to sing",comprar:"to buy",ficar:"to stay",ajudar:"to help",esperar:"to wait, hope",viajar:"to travel",almoçar:"to have lunch",começar:"to begin",dançar:"to dance",cozinhar:"to cook",nadar:"to swim",tomar:"to take, drink",andar:"to walk",pagar:"to pay",lavar:"to wash",chamar:"to call",viver:"to live",aprender:"to learn",correr:"to run",vender:"to sell",escrever:"to write",responder:"to answer",entender:"to understand",receber:"to receive",decidir:"to decide",assistir:"to watch",dividir:"to share, divide",discutir:"to discuss",dar:"to give",dormir:"to sleep",sentir:"to feel",pedir:"to ask for",ouvir:"to hear",sair:"to go out",perder:"to lose"};
+const REGULAR=["falar","morar","estudar","trabalhar","gostar","cantar","comprar","chegar","ficar","tocar","jogar","ajudar","esperar","viajar","almoçar","começar","dançar","cozinhar","nadar","tomar","andar","pagar","lavar","acordar","jantar","visitar","terminar","ligar","chamar","comer","beber","viver","aprender","correr","vender","escrever","responder","entender","receber","partir","abrir","decidir","assistir","dividir","discutir"];
+const IRR={
+ ser:{presente:["sou","és","é","somos","são"],perfeito:["fui","foste","foi","fomos","foram"],imperfeito:["era","eras","era","éramos","eram"]},
+ estar:{presente:["estou","estás","está","estamos","estão"],perfeito:["estive","estiveste","esteve","estivemos","estiveram"]},
+ ter:{presente:["tenho","tens","tem","temos","têm"],perfeito:["tive","tiveste","teve","tivemos","tiveram"],imperfeito:["tinha","tinhas","tinha","tínhamos","tinham"]},
+ ir:{presente:["vou","vais","vai","vamos","vão"],perfeito:["fui","foste","foi","fomos","foram"],imperfeito:["ia","ias","ia","íamos","iam"]},
+ fazer:{presente:["faço","fazes","faz","fazemos","fazem"],perfeito:["fiz","fizeste","fez","fizemos","fizeram"],futuro:["farei","farás","fará","faremos","farão"]},
+ dizer:{presente:["digo","dizes","diz","dizemos","dizem"],perfeito:["disse","disseste","disse","dissemos","disseram"],futuro:["direi","dirás","dirá","diremos","dirão"]},
+ trazer:{presente:["trago","trazes","traz","trazemos","trazem"],perfeito:["trouxe","trouxeste","trouxe","trouxemos","trouxeram"],futuro:["trarei","trarás","trará","traremos","trarão"]},
+ poder:{presente:["posso","podes","pode","podemos","podem"],perfeito:["pude","pudeste","pôde","pudemos","puderam"]},
+ querer:{presente:["quero","queres","quer","queremos","querem"],perfeito:["quis","quiseste","quis","quisemos","quiseram"]},
+ saber:{presente:["sei","sabes","sabe","sabemos","sabem"],perfeito:["soube","soubeste","soube","soubemos","souberam"]},
+ ver:{presente:["vejo","vês","vê","vemos","veem/vêem"],perfeito:["vi","viste","viu","vimos","viram"]},
+ vir:{presente:["venho","vens","vem","vimos","vêm"],perfeito:["vim","vieste","veio","viemos","vieram"],imperfeito:["vinha","vinhas","vinha","vínhamos","vinham"]},
+ pôr:{presente:["ponho","pões","põe","pomos","põem"],perfeito:["pus","puseste","pôs","pusemos","puseram"],imperfeito:["punha","punhas","punha","púnhamos","punham"],futuro:["porei","porás","porá","poremos","porão"]},
+ dar:{presente:["dou","dás","dá","damos","dão"],perfeito:["dei","deste","deu","demos","deram"]},
+ ler:{presente:["leio","lês","lê","lemos","leem/lêem"],perfeito:["li","leste","leu","lemos","leram"]},
+ dormir:{presente:["durmo","dormes","dorme","dormimos","dormem"]},
+ sentir:{presente:["sinto","sentes","sente","sentimos","sentem"]},
+ pedir:{presente:["peço","pedes","pede","pedimos","pedem"]},
+ ouvir:{presente:["ouço","ouves","ouve","ouvimos","ouvem"]},
+ perder:{presente:["perco","perdes","perde","perdemos","perdem"]},
+ sair:{presente:["saio","sais","sai","saímos","saem"],perfeito:["saí","saíste","saiu","saímos","saíram"],imperfeito:["saía","saías","saía","saíamos","saíam"]}
+};
+const TENSES={presente:"presente",perfeito:"perfeito",imperfeito:"imperfeito",futuro:"futuro simples"};
+const SIGNALS={presente:["Todos os dias","Normalmente","Às vezes"],perfeito:["Ontem","Na semana passada","No sábado"],imperfeito:["Antigamente","Naquela época","Na infância"],futuro:["Amanhã","No próximo ano","Um dia"]};
+const END={
+ presente:{ar:["o","as","a","amos","am"],er:["o","es","e","emos","em"],ir:["o","es","e","imos","em"]},
+ perfeito:{ar:["ei","aste","ou","amos","aram"],er:["i","este","eu","emos","eram"],ir:["i","iste","iu","imos","iram"]},
+ imperfeito:{ar:["ava","avas","ava","ávamos","avam"],er:["ia","ias","ia","íamos","iam"],ir:["ia","ias","ia","íamos","iam"]}
+};
+function conj(v,t,vr){
+  if(IRR[v]&&IRR[v][t])return IRR[v][t].slice();
+  if(t==="futuro")return ["ei","ás","á","emos","ão"].map(e=>v+e);
+  const type=v.slice(-2),st=v.slice(0,-2),f=END[t][type].map(e=>st+e);
+  if(t==="perfeito"&&type==="ar"){
+    if(vr==="pt")f[3]=st+"ámos";
+    if(st.endsWith("c"))f[0]=st.slice(0,-1)+"quei";
+    else if(st.endsWith("g"))f[0]=st+"uei";
+    else if(st.endsWith("ç"))f[0]=st.slice(0,-1)+"cei";
+  }
+  return f;
+}
+function spelling(v,t){
+  if(t!=="perfeito"||IRR[v]&&IRR[v][t])return "";
+  if(/car$/.test(v))return " In the eu form -car becomes -quei to keep the hard c sound.";
+  if(/gar$/.test(v))return " In the eu form -gar becomes -guei to keep the hard g sound.";
+  if(/çar$/.test(v))return " In the eu form ç becomes c before e: -cei.";
+  return "";
+}
+
 const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ");
-const strip=s=>norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const strip=s=>norm(s).normalize("NFD").replace(/[̀-ͯ]/g,"");
 const alts=a=>a.split("/").map(norm);
+const first=a=>a.split("/")[0].trim();
+const nice=a=>alts(a).join(" or ");
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let variant=store.get("lenja-variant")==="pt"?"pt":"br",cur="presente",items=[];
+const opts=Object.assign({n:10,lenient:false,instant:false,gloss:true,keys:true,rate:0.9},store.get("lenja-opts")||{});
+const drillCfg=Object.assign({tenses:["presente","perfeito"],verbs:"all"},store.get("lenja-drill")||{});
+let variant=store.get("lenja-variant")==="pt"?"pt":"br",cur="presente",items=[],retryMode=false,recorded=false,lastWrong=[],lastInput=null;
 const isPT=()=>variant==="pt";
 const sentence=it=>isPT()&&it.p?it.p:it.b;
 const answer=it=>isPT()&&it.pa?it.pa:it.a;
 const otherAnswer=it=>isPT()?it.a:(it.pa||it.a);
+const itemId=it=>it.b+"|"+it.v+"|"+(it.h||"");
 
+/* ---------- speech ---------- */
 const canSpeak="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
 const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const normLang=l=>l.toLowerCase().replace("_","-");
@@ -172,7 +312,7 @@ function speak(text){
   if(!canSpeak)return;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang=isPT()?"pt-PT":"pt-BR";u.rate=0.9;
+  u.lang=isPT()?"pt-PT":"pt-BR";u.rate=+opts.rate||0.9;
   const v=pickVoice(),n=$("#voicenote");
   if(v){u.voice=v;u.lang=v.lang}
   if(!v)n.textContent="No Portuguese voice found on this device. Add one in your system language or speech settings.";
@@ -184,6 +324,44 @@ if(canSpeak){speechSynthesis.getVoices();document.addEventListener("click",e=>{c
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
+/* ---------- saved mistakes, stats, best scores ---------- */
+const mistakes=()=>store.get("lenja-mistakes")||[];
+function saveMistake(it,ok){
+  let m=mistakes();const id=itemId(it);
+  m=m.filter(x=>x.id!==id);
+  if(!ok)m.unshift({id,it});
+  store.set("lenja-mistakes",m.slice(0,60));
+}
+const day=d=>d.toLocaleDateString("en-CA");
+function recordStats(n,ok){
+  const s=store.get("lenja-stats")||{total:0,correct:0,streak:0,last:null};
+  const today=day(new Date()),yest=day(new Date(Date.now()-864e5));
+  if(s.last!==today){s.streak=s.last===yest?s.streak+1:1;s.last=today}
+  s.total+=n;s.correct+=ok;
+  store.set("lenja-stats",s);
+}
+function showStats(){
+  const s=store.get("lenja-stats");
+  if(!s||!s.total){$("#stats").textContent="";return}
+  const live=s.last===day(new Date())||s.last===day(new Date(Date.now()-864e5));
+  const parts=[];
+  if(live&&s.streak>1)parts.push(s.streak+" days in a row");
+  parts.push(s.total+" answers checked, "+Math.round(100*s.correct/s.total)+"% right");
+  $("#stats").textContent=parts.join(" · ");
+}
+/* Best scores are percentages. Older versions stored points out of 10 under "lenja-best". */
+function getBest(){
+  const b=store.get("lenja-bestpct");if(b)return b;
+  const old=store.get("lenja-best")||{},m={};
+  for(const k in old)m[k]=Math.min(100,old[k]*10);
+  return m;
+}
+function showBest(){
+  const b=getBest(),k=cur+"-"+variant;
+  $("#best").textContent=b[k]!=null&&cur!=="drill"&&cur!=="review"?"Your best score here: "+b[k]+"%":"";
+}
+
+/* ---------- rendering ---------- */
 function renderVariant(){
   $("#vbr").setAttribute("aria-pressed",!isPT());
   $("#vpt").setAttribute("aria-pressed",isPT());
@@ -192,101 +370,232 @@ function renderTabs(){
   const t=$("#tabs");t.innerHTML="";
   for(const k in SETS){
     const b=document.createElement("button");
-    b.className="tab";b.setAttribute("role","tab");b.textContent=SETS[k].name;
+    b.className="tab";b.setAttribute("role","tab");
+    b.textContent=k==="review"?"Review ("+mistakes().length+")":SETS[k].name;
     b.setAttribute("aria-selected",k===cur);
     b.onclick=()=>{cur=k;load()};
     t.appendChild(b);
   }
 }
+function formsTable(rows,firstHead){
+  let h="<div class='tblwrap'><table><tr><th>"+firstHead+"</th><th>eu</th><th class='"+(isPT()?"":"dim")+"'>tu</th><th>você, ele, ela</th><th>nós</th><th>vocês, eles, elas</th></tr>";
+  for(const row of rows){
+    h+="<tr>"+row.map((c,i)=>{
+      if(Array.isArray(c))c=isPT()?c[1]:c[0];
+      c=first(c);
+      return "<td"+(i===2&&!isPT()?" class='dim'":"")+">"+(i>0&&canSpeak?"<button class='form' data-say='"+esc(c)+"' aria-label='Listen: "+esc(c)+"'>"+esc(c)+"</button>":esc(c))+"</td>";
+    }).join("")+"</tr>";
+  }
+  return h+"</table></div>";
+}
+function tuNote(){
+  return "<p class='note'>"+(canSpeak?"Tap a form to hear it. ":"")+(isPT()
+    ?"In Portugal use tu with friends and family. Você is more formal and takes the ele/ela form."
+    :"In most of Brazil tu is replaced by você, which takes the ele/ela form, so the tu column is greyed out. You will still meet tu in some regions.")+"</p>";
+}
 function renderLearn(){
   const s=SETS[cur],d=$("#learn");
   let h="<summary>How it works</summary><p>"+s.rule+"</p>";
-  if(FORMS[cur]){
-    h+="<div class='tblwrap'><table><tr><th>Verb</th><th>eu</th><th class='"+(isPT()?"":"dim")+"'>tu</th><th>você, ele, ela</th><th>nós</th><th>vocês, eles, elas</th></tr>";
-    for(const row of FORMS[cur]){
-      h+="<tr>"+row.map((c,i)=>{
-        if(Array.isArray(c))c=isPT()?c[1]:c[0];
-        return "<td"+(i===2&&!isPT()?" class='dim'":"")+">"+(i>0&&canSpeak?"<button class='form' data-say='"+c+"' aria-label='Listen: "+c+"'>"+c+"</button>":c)+"</td>";
-      }).join("")+"</tr>";
-    }
-    h+="</table></div><p class='note'>"+(canSpeak?"Tap a form to hear it. ":"")+(isPT()
-      ?"In Portugal use tu with friends and family. Você is more formal and takes the ele/ela form."
-      :"In most of Brazil tu is replaced by você, which takes the ele/ela form, so the tu column is greyed out. You will still meet tu in some regions.")+"</p>";
+  if(FORMS[cur])h+=formsTable(FORMS[cur],"Verb")+tuNote();
+  if(cur==="drill"){
+    h+="<div class='chk' role='group' aria-label='Tenses'><b>Tenses:</b>"+Object.keys(TENSES).map(t=>
+      "<label><input type='checkbox' data-tense='"+t+"'"+(drillCfg.tenses.includes(t)?" checked":"")+"> "+TENSES[t]+"</label>").join("")+"</div>";
+    h+="<div class='chk'><label><b>Verbs:</b> <select id='dverbs'>"+[["all","Regular and irregular"],["regular","Regular only"],["irregular","Irregular only"]].map(([v,l])=>
+      "<option value='"+v+"'"+(drillCfg.verbs===v?" selected":"")+">"+l+"</option>").join("")+"</select></label></div>";
+    h+="<p class='note'>"+(isPT()?"Tu is included because it is everyday Portuguese in Portugal.":"Tu is left out for Brazil. A gente (“we”, informal) appears and takes the ele/ela form.")+"</p>";
   }
+  if(cur==="review"&&!mistakes().length)h+="<p class='note'>Nothing to review yet. Mistakes from the other tabs will show up here.</p>";
   d.innerHTML=h;
+  if(cur==="drill"){
+    d.querySelectorAll("[data-tense]").forEach(c=>c.onchange=()=>{
+      const on=[...d.querySelectorAll("[data-tense]:checked")].map(x=>x.dataset.tense);
+      if(!on.length){c.checked=true;return}
+      drillCfg.tenses=on;store.set("lenja-drill",drillCfg);newRound();
+    });
+    $("#dverbs").onchange=e=>{drillCfg.verbs=e.target.value;store.set("lenja-drill",drillCfg);newRound()};
+  }
 }
-function load(){
-  renderVariant();renderTabs();renderLearn();
-  items=shuffle(SETS[cur].items).slice(0,10);
+
+/* ---------- item generation ---------- */
+function drillItems(n){
+  let verbs=Object.keys(IRR);
+  if(drillCfg.verbs==="regular")verbs=REGULAR;
+  else if(drillCfg.verbs==="all")verbs=verbs.concat(REGULAR);
+  const out=[],seen=new Set();
+  for(let tries=0;out.length<n&&tries<n*20;tries++){
+    const v=pick(verbs),t=pick(drillCfg.tenses);
+    const persons=isPT()?[0,1,2,3,4]:[0,2,3,4];
+    const pi=pick(persons);
+    if(seen.has(v+t))continue;seen.add(v+t);
+    let pron=["eu","tu",null,"nós",null][pi];
+    if(pi===2)pron=pick(isPT()?["ele","ela","você"]:["ele","ela","você","a gente"]);
+    if(pi===4)pron=pick(["eles","elas","vocês"]);
+    const br=conj(v,t,"br"),pt=conj(v,t,"pt");
+    const sig=pick(SIGNALS[t]);
+    const irr=!!(IRR[v]&&IRR[v][t]);
+    const row=(isPT()?pt:br).map(first);
+    let w=(irr?"Irregular":"Regular -"+v.slice(-2)+" verb")+" in the "+TENSES[t]+": "+row.join(", ")+"."+spelling(v,t);
+    if(pron==="a gente")w+=" A gente takes the ele/ela form.";
+    if(pron==="você")w+=" Você takes the ele/ela form.";
+    const it={b:sig+" "+pron+" ___.",v,h:TENSES[t],a:br[pi],w};
+    if(pt[pi]!==br[pi]){it.pa=pt[pi];it.d="Brazil: "+first(br[pi])+". Portugal: "+first(pt[pi])+"."}
+    out.push(it);
+  }
+  return out;
+}
+function poolItems(){
+  const n=+opts.n||10;
+  if(cur==="drill")return drillItems(n);
+  if(cur==="review")return shuffle(mistakes().map(x=>x.it)).slice(0,n);
+  return shuffle(SETS[cur].items).slice(0,n);
+}
+
+function renderList(){
   const ol=$("#list");ol.innerHTML="";
+  if(!items.length){
+    const li=document.createElement("li");li.className="q empty";
+    li.textContent=cur==="review"?"No saved mistakes. Nice work!":"No sentences here.";
+    ol.appendChild(li);
+  }
   items.forEach((it,i)=>{
     const li=document.createElement("li");li.className="q";
     const [pre,post]=sentence(it).split("___");
     li.append(pre);
     const inp=document.createElement("input");
     inp.type="text";inp.id="a"+i;inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;
+    inp.setAttribute("lang",isPT()?"pt-PT":"pt-BR");
+    if(answer(it).includes(" "))inp.className="wide";
     inp.setAttribute("aria-label","Answer "+(i+1));
-    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const n=document.getElementById("a"+(i+1));n?n.focus():$("#check").focus()}});
+    inp.addEventListener("keydown",e=>{
+      if(e.key!=="Enter")return;
+      e.preventDefault();
+      if(opts.instant)grade(i);
+      const nx=document.getElementById("a"+(i+1));nx?nx.focus():$("#check").focus();
+    });
     li.appendChild(inp);
     li.append(post+" ");
-    const v=document.createElement("span");v.className="verb";v.textContent="("+it.v+")";
+    const v=document.createElement("span");v.className="verb";
+    v.textContent="("+[it.v,opts.gloss&&GLOSS[it.v],it.h].filter(Boolean).join(" · ")+")";
     li.appendChild(v);
     if(canSpeak){
       const sp=document.createElement("button");
       sp.type="button";sp.className="spk";
       sp.setAttribute("aria-label","Listen to sentence "+(i+1));
       sp.innerHTML=ICON;
-      sp.onclick=()=>speak(sentence(it).replace("___",answer(it).split("/")[0].trim()));
+      sp.onclick=()=>speak(sentence(it).replace("___",first(answer(it))));
       li.appendChild(sp);
     }
     const fb=document.createElement("span");fb.id="f"+i;li.appendChild(fb);
     ol.appendChild(li);
   });
-  $("#score").textContent="";
-  showBest();
+  $("#check").disabled=$("#show").disabled=!items.length;
+  $("#retry").hidden=true;
+  $("#score").textContent=retryMode?"Retry round":"";
+  recorded=false;
+  showBest();showStats();
   const f=$("#a0");if(f)f.focus({preventScroll:true});
 }
-function setFeedback(i,msg,it,showWhy){
-  const fb=$("#f"+i);
-  let h="<span class='fb'>"+msg+"</span>";
-  if(showWhy){
-    h+="<span class='why'>"+it.w+"</span>";
-    if(it.d)h+="<span class='why'><i>Brazil vs Portugal:</i> "+it.d+"</span>";
+function load(){
+  renderVariant();renderTabs();renderLearn();newRound();
+}
+function newRound(){retryMode=false;items=poolItems();renderList()}
+
+/* ---------- checking ---------- */
+function setFeedback(i,msg,it){
+  let h="<span class='fb'>"+msg+"</span><span class='why'>"+esc(it.w)+"</span>";
+  if(it.d)h+="<span class='why'><i>Brazil vs Portugal:</i> "+esc(it.d)+"</span>";
+  $("#f"+i).innerHTML=h;
+}
+function grade(i){
+  const it=items[i],inp=$("#a"+i),li=inp.parentElement,val=inp.value,ans=answer(it),answers=alts(ans);
+  li.classList.remove("ok","bad","near");
+  let r,msg;
+  if(!val.trim()){r="bad";msg="Empty. Correct answer: "+esc(nice(ans))}
+  else if(answers.includes(norm(val))){r="ok";msg="Correct"}
+  else if(answers.map(strip).includes(strip(val))){
+    if(opts.lenient){r="ok";msg="Correct. Mind the accent: "+esc(nice(ans))}
+    else{r="near";msg="Almost. Check the accent: "+esc(nice(ans))}
   }
-  fb.innerHTML=h;
+  else if(alts(otherAnswer(it)).includes(norm(val))){r="near";msg="“"+esc(val.trim())+"” is right for "+(isPT()?"Brazil":"Portugal")+". For "+(isPT()?"Portugal":"Brazil")+" use: "+esc(nice(ans))}
+  else{r="bad";msg="Not quite. Correct answer: "+esc(nice(ans))}
+  li.classList.add(r);setFeedback(i,msg,it);
+  return r;
 }
 function check(){
-  let ok=0,near=0;
-  items.forEach((it,i)=>{
-    const li=$("#a"+i).parentElement,val=$("#a"+i).value,ans=answer(it),answers=alts(ans);
-    li.classList.remove("ok","bad","near");
-    if(!val.trim()){li.classList.add("bad");setFeedback(i,"Empty. Correct answer: "+ans,it,true);return}
-    if(answers.includes(norm(val))){ok++;li.classList.add("ok");setFeedback(i,"Correct",it,true);}
-    else if(answers.map(strip).includes(strip(val))){near++;li.classList.add("near");setFeedback(i,"Almost. Check the accent: "+ans,it,true);}
-    else if(alts(otherAnswer(it)).includes(norm(val))){li.classList.add("near");setFeedback(i,"“"+val.trim()+"” is right for "+(isPT()?"Brazil":"Portugal")+". For "+(isPT()?"Portugal":"Brazil")+" use: "+ans,it,true);}
-    else{li.classList.add("bad");setFeedback(i,"Not quite. Correct answer: "+ans,it,true);}
-  });
+  if(!items.length)return;
+  const res=items.map((_,i)=>grade(i));
+  const ok=res.filter(r=>r==="ok").length,near=res.filter(r=>r==="near").length;
+  lastWrong=items.filter((_,i)=>res[i]!=="ok");
   $("#score").textContent=ok+" / "+items.length+" correct"+(near?" ("+near+" almost)":"");
-  const key=cur+"-"+variant,b=store.get("lenja-best")||{};
-  if(b[key]==null||ok>b[key]){b[key]=ok;store.set("lenja-best",b)}
-  showBest();
+  $("#retry").hidden=!lastWrong.length;
+  if(!recorded){
+    recorded=true;
+    items.forEach((it,i)=>{
+      const inReview=mistakes().some(x=>x.id===itemId(it));
+      if(res[i]!=="ok"||inReview)saveMistake(it,res[i]==="ok");
+    });
+    recordStats(items.length,ok);
+    if(!retryMode&&cur!=="review"&&cur!=="drill"){
+      const key=cur+"-"+variant,b=getBest(),pct=Math.round(100*ok/items.length);
+      if(b[key]==null||pct>b[key]){b[key]=pct;store.set("lenja-bestpct",b)}
+    }
+    renderTabs();showBest();showStats();
+  }
 }
 function showAnswers(){
-  items.forEach((it,i)=>{$("#a"+i).value=answer(it).split("/")[0].trim()});
-  check();
+  if(!items.length)return;
+  recorded=true; /* showing answers never counts towards scores */
+  items.forEach((it,i)=>{$("#a"+i).value=first(answer(it));grade(i)});
+  $("#retry").hidden=true;
   $("#score").textContent="Answers shown";
 }
-function showBest(){
-  const b=store.get("lenja-best"),k=cur+"-"+variant;
-  $("#best").textContent=b&&b[k]!=null?"Your best score here: "+b[k]+" / 10":"";
+function retry(){
+  if(!lastWrong.length)return;
+  retryMode=true;items=shuffle(lastWrong);renderList();
 }
+
+/* ---------- accent keys ---------- */
+const KEYS=["á","à","â","ã","é","ê","í","ó","ô","õ","ú","ç"];
+function renderKeys(){
+  const k=$("#keys");k.hidden=!opts.keys;k.innerHTML="";
+  for(const ch of KEYS){
+    const b=document.createElement("button");b.type="button";b.textContent=ch;
+    b.setAttribute("aria-label","Type "+ch);
+    b.addEventListener("mousedown",e=>e.preventDefault());
+    b.onclick=()=>{
+      let el=lastInput&&document.body.contains(lastInput)?lastInput:[...document.querySelectorAll("#list input")].find(x=>!x.value);
+      if(!el)return;
+      const s=el.selectionStart??el.value.length,e=el.selectionEnd??s;
+      el.setRangeText(ch,s,e,"end");el.focus();
+    };
+    k.appendChild(b);
+  }
+}
+document.addEventListener("focusin",e=>{if(e.target.matches("#list input"))lastInput=e.target});
+
+/* ---------- options ---------- */
+function bindOpts(){
+  const save=()=>store.set("lenja-opts",opts);
+  $("#o-n").value=String(opts.n);
+  $("#o-rate").value=String(opts.rate);
+  for(const k of ["lenient","instant","gloss","keys"])$("#o-"+k).checked=!!opts[k];
+  $("#o-n").onchange=e=>{opts.n=+e.target.value;save();newRound()};
+  $("#o-rate").onchange=e=>{opts.rate=+e.target.value;save()};
+  $("#o-lenient").onchange=e=>{opts.lenient=e.target.checked;save()};
+  $("#o-instant").onchange=e=>{opts.instant=e.target.checked;save()};
+  $("#o-gloss").onchange=e=>{opts.gloss=e.target.checked;save();
+    document.querySelectorAll("#list .verb").forEach((s,i)=>{const it=items[i];s.textContent="("+[it.v,opts.gloss&&GLOSS[it.v],it.h].filter(Boolean).join(" · ")+")"})};
+  $("#o-keys").onchange=e=>{opts.keys=e.target.checked;save();renderKeys()};
+}
+
 function setVariant(v){variant=v;store.set("lenja-variant",v);load()}
 $("#vbr").onclick=()=>setVariant("br");
 $("#vpt").onclick=()=>setVariant("pt");
 $("#check").onclick=check;
 $("#show").onclick=showAnswers;
-$("#again").onclick=load;
-load();
+$("#retry").onclick=retry;
+$("#again").onclick=newRound;
+bindOpts();renderKeys();load();
 </script>
 </body>
 </html>

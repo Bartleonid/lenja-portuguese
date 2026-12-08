@@ -63,6 +63,13 @@ input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visi
 .best{color:var(--muted);font-size:.85rem;margin-top:.5rem}
 .spk{display:inline-flex;vertical-align:middle;margin-left:.4rem;padding:.3rem;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--accent);cursor:pointer}
 .spk:hover{border-color:var(--accent)}
+.hintbtn{font-family:"Work Sans",sans-serif;font-size:.85rem;color:var(--muted);background:none;border:0;border-bottom:1px dotted var(--muted);padding:0;cursor:pointer}
+.hintbtn:hover,.hintbtn[aria-expanded="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.hint{display:block;font-family:"Work Sans",sans-serif;font-size:.9rem;line-height:1.4;margin:.3rem 0 .2rem;padding:.4rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.hint table{margin:.2rem 0}
+details.more{border:0;padding:.2rem 0;margin:0 0 .6rem;background:none}
+details.more summary{font-weight:500;color:var(--accent)}
+h3{font-size:1rem;margin:1rem 0 .2rem}
 .form{font:inherit;color:inherit;background:none;border:0;border-bottom:1px dotted var(--accent);padding:0;cursor:pointer}
 .keys{position:sticky;bottom:0;display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;padding:.5rem;background:var(--bg);border-top:1px solid var(--line);z-index:2}
 .keys button{font:inherit;font-weight:600;min-width:2.3rem;padding:.3rem .5rem;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
@@ -73,7 +80,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visi
 <body>
 <main>
   <h1>Portuguese for Lenja</h1>
-  <p class="sub">Fill in the verb, press Check answers, then read why. Switch between Brazilian and European Portuguese at any time.</p>
+  <p class="sub">Fill in the verb, press Check answers, then read why. Tap the verb in brackets to see all its forms. Switch between Brazilian and European Portuguese at any time.</p>
   <div class="row">
     <div class="seg" role="group" aria-label="Variant">
       <button id="vbr" aria-pressed="true">Brasil</button>
@@ -261,8 +268,8 @@ const END={
  perfeito:{ar:["ei","aste","ou","amos","aram"],er:["i","este","eu","emos","eram"],ir:["i","iste","iu","imos","iram"]},
  imperfeito:{ar:["ava","avas","ava","ávamos","avam"],er:["ia","ias","ia","íamos","iam"],ir:["ia","ias","ia","íamos","iam"]}
 };
-function conj(v,t,vr){
-  if(IRR[v]&&IRR[v][t])return IRR[v][t].slice();
+function conj(v,t,vr,regularOnly){
+  if(!regularOnly&&IRR[v]&&IRR[v][t])return IRR[v][t].slice();
   if(t==="futuro")return ["ei","ás","á","emos","ão"].map(e=>v+e);
   const type=v.slice(-2),st=v.slice(0,-2),f=END[t][type].map(e=>st+e);
   if(t==="perfeito"&&type==="ar"){
@@ -281,6 +288,16 @@ function spelling(v,t){
   return "";
 }
 
+/* A verb counts as irregular in a tense when its forms differ from the regular pattern by more than an accent. */
+function isIrregular(v,t){
+  if(!(IRR[v]&&IRR[v][t]))return false;
+  if(!END.presente[v.slice(-2)])return true;
+  const r=conj(v,t,"br",true);
+  return IRR[v][t].some((f,i)=>strip(first(f))!==strip(r[i]));
+}
+const irregularIn=t=>Object.keys(IRR).filter(v=>isIrregular(v,t));
+const verbRow=(v,t,label)=>[label||v].concat(conj(v,t,variant));
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ");
@@ -292,7 +309,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const opts=Object.assign({n:10,lenient:false,instant:false,gloss:true,keys:true,rate:0.9},store.get("lenja-opts")||{});
 const drillCfg=Object.assign({tenses:["presente","perfeito"],verbs:"all"},store.get("lenja-drill")||{});
-let variant=store.get("lenja-variant")==="pt"?"pt":"br",cur="presente",items=[],retryMode=false,recorded=false,lastWrong=[],lastInput=null;
+let variant=store.get("lenja-variant")==="pt"?"pt":"br",cur="presente",items=[],retryMode=false,recorded=false,lastWrong=[],lastInput=null,hinted=new Set();
 const isPT=()=>variant==="pt";
 const sentence=it=>isPT()&&it.p?it.p:it.b;
 const answer=it=>isPT()&&it.pa?it.pa:it.a;
@@ -329,7 +346,7 @@ const mistakes=()=>store.get("lenja-mistakes")||[];
 function saveMistake(it,ok){
   let m=mistakes();const id=itemId(it);
   m=m.filter(x=>x.id!==id);
-  if(!ok)m.unshift({id,it});
+  if(!ok)m.unshift({id,it:Object.assign({s:it.s||cur},it)});
   store.set("lenja-mistakes",m.slice(0,60));
 }
 const day=d=>d.toLocaleDateString("en-CA");
@@ -388,6 +405,14 @@ function formsTable(rows,firstHead){
   }
   return h+"</table></div>";
 }
+function irregularBlock(t,collapsed){
+  const vs=irregularIn(t),core=collapsed?vs:vs.slice(0,6),rest=collapsed?[]:vs.slice(6);
+  if(!vs.length)return "";
+  const title="Irregular verbs in the "+TENSES[t];
+  let h=formsTable(core.map(v=>verbRow(v,t)),"Verb");
+  if(rest.length)h+="<details class='more'><summary>Show "+rest.length+" more irregular verbs</summary>"+formsTable(rest.map(v=>verbRow(v,t)),"Verb")+"</details>";
+  return collapsed?"<details class='more'><summary>"+title+" ("+vs.length+")</summary>"+h+"</details>":"<h3>"+title+"</h3>"+h;
+}
 function tuNote(){
   return "<p class='note'>"+(canSpeak?"Tap a form to hear it. ":"")+(isPT()
     ?"In Portugal use tu with friends and family. Você is more formal and takes the ele/ela form."
@@ -397,6 +422,9 @@ function renderLearn(){
   const s=SETS[cur],d=$("#learn");
   let h="<summary>How it works</summary><p>"+s.rule+"</p>";
   if(FORMS[cur])h+=formsTable(FORMS[cur],"Verb")+tuNote();
+  if(cur==="serestar")h+="<h3>Ser and estar in the past</h3>"+formsTable([verbRow("ser","perfeito","ser · perfeito"),verbRow("estar","perfeito","estar · perfeito"),verbRow("ser","imperfeito","ser · imperfeito"),verbRow("estar","imperfeito","estar · imperfeito")],"Verb");
+  const lt={presente:["presente"],perfeito:["perfeito"],imperfeito:["imperfeito"],futuro:["futuro"],mix:["perfeito","imperfeito"],drill:drillCfg.tenses}[cur]||[];
+  for(const t of lt)h+=irregularBlock(t,cur==="drill");
   if(cur==="drill"){
     h+="<div class='chk' role='group' aria-label='Tenses'><b>Tenses:</b>"+Object.keys(TENSES).map(t=>
       "<label><input type='checkbox' data-tense='"+t+"'"+(drillCfg.tenses.includes(t)?" checked":"")+"> "+TENSES[t]+"</label>").join("")+"</div>";
@@ -437,11 +465,26 @@ function drillItems(n){
     let w=(irr?"Irregular":"Regular -"+v.slice(-2)+" verb")+" in the "+TENSES[t]+": "+row.join(", ")+"."+spelling(v,t);
     if(pron==="a gente")w+=" A gente takes the ele/ela form.";
     if(pron==="você")w+=" Você takes the ele/ela form.";
-    const it={b:sig+" "+pron+" ___.",v,h:TENSES[t],a:br[pi],w};
+    const it={b:sig+" "+pron+" ___.",v,h:TENSES[t],t,a:br[pi],w};
     if(pt[pi]!==br[pi]){it.pa=pt[pi];it.d="Brazil: "+first(br[pi])+". Portugal: "+first(pt[pi])+"."}
     out.push(it);
   }
   return out;
+}
+function hintTenses(it){
+  if(it.t)return [it.t];
+  for(const t in TENSES)if(it.h===TENSES[t])return [t];
+  if(it.h==="ir + infinitive")return ["presente"];
+  if(it.h==="past")return ["perfeito","imperfeito"];
+  return {presente:["presente"],perfeito:["perfeito"],imperfeito:["imperfeito"],futuro:["futuro"],mix:["perfeito","imperfeito"],serestar:["presente"]}[it.s||cur]||["presente","perfeito","imperfeito"];
+}
+function hintHTML(it){
+  const irInf=it.h==="ir + infinitive",ts=hintTenses(it),vs=irInf?["ir"]:it.v.split(" / ");
+  const rows=[];
+  for(const t of ts)for(const v of vs)rows.push(verbRow(v,t,v+(ts.length>1?" · "+TENSES[t]:"")+(isIrregular(v,t)?" (irregular)":"")));
+  let h=formsTable(rows,ts.length===1?TENSES[ts[0]]:"Verb");
+  if(irInf)h+="<span class='note'>Ir in the presente, then the infinitive: vou "+esc(it.v)+", vai "+esc(it.v)+" …</span>";
+  return h;
 }
 function poolItems(){
   const n=+opts.n||10;
@@ -459,6 +502,7 @@ function renderList(){
   }
   items.forEach((it,i)=>{
     const li=document.createElement("li");li.className="q";
+    const fb=document.createElement("span");fb.id="f"+i;
     const [pre,post]=sentence(it).split("___");
     li.append(pre);
     const inp=document.createElement("input");
@@ -474,8 +518,17 @@ function renderList(){
     });
     li.appendChild(inp);
     li.append(post+" ");
-    const v=document.createElement("span");v.className="verb";
+    const v=document.createElement("button");v.type="button";v.className="verb hintbtn";
     v.textContent="("+[it.v,opts.gloss&&GLOSS[it.v],it.h].filter(Boolean).join(" · ")+")";
+    v.title="Show the forms of this verb";
+    v.setAttribute("aria-expanded","false");
+    v.onclick=()=>{
+      let hb=li.querySelector(".hint");
+      if(hb){hb.hidden=!hb.hidden}
+      else{hb=document.createElement("span");hb.className="hint";hb.innerHTML=hintHTML(it);li.insertBefore(hb,fb)}
+      v.setAttribute("aria-expanded",String(!hb.hidden));
+      hinted.add(i);
+    };
     li.appendChild(v);
     if(canSpeak){
       const sp=document.createElement("button");
@@ -485,13 +538,13 @@ function renderList(){
       sp.onclick=()=>speak(sentence(it).replace("___",first(answer(it))));
       li.appendChild(sp);
     }
-    const fb=document.createElement("span");fb.id="f"+i;li.appendChild(fb);
+    li.appendChild(fb);
     ol.appendChild(li);
   });
   $("#check").disabled=$("#show").disabled=!items.length;
   $("#retry").hidden=true;
   $("#score").textContent=retryMode?"Retry round":"";
-  recorded=false;
+  recorded=false;hinted=new Set();
   showBest();showStats();
   const f=$("#a0");if(f)f.focus({preventScroll:true});
 }
@@ -518,6 +571,7 @@ function grade(i){
   }
   else if(alts(otherAnswer(it)).includes(norm(val))){r="near";msg="“"+esc(val.trim())+"” is right for "+(isPT()?"Brazil":"Portugal")+". For "+(isPT()?"Portugal":"Brazil")+" use: "+esc(nice(ans))}
   else{r="bad";msg="Not quite. Correct answer: "+esc(nice(ans))}
+  if(r==="ok"&&hinted.has(i))msg+=" (with a hint)";
   li.classList.add(r);setFeedback(i,msg,it);
   return r;
 }
